@@ -1,0 +1,12 @@
+[
+{"cat":"Guess the App","m":2,"q":"Its logo is a yellow ghost and it opens straight to the camera. Which app is this?","o":["WhatsApp","Telegram","Snapchat","Signal"],"a":2},
+{"cat":"Logo Challenge","m":2,"q":"Which brand's logo has an arrow-like smile running from the letter A to the letter Z?","o":["Alibaba","Amazon","Zalando","Zomato"],"a":1},
+{"cat":"UI or UX?","m":2,"q":"Choosing button size, corner radius and colours: is this UI or UX?","o":["UX","Both equally","Neither","UI"],"a":3},
+{"cat":"Spot the Bad Design","m":2,"q":"A form shows only the red message \"Invalid input\" without saying which field is wrong or why. Which usability heuristic does this break?","o":["Aesthetic and minimalist design","Consistency and standards","Flexibility and efficiency of use","Help users recognize, diagnose and recover from errors"],"a":3},
+{"cat":"Advanced UI/UX Concepts","m":2,"q":"Which law says the time to reach a target depends on its distance and its size?","o":["Hick's Law","Fitts's Law","Miller's Law","Jakob's Law"],"a":1},
+{"cat":"Guess the App","m":1,"q":"Which app has a green logo with three curved lines and a Home, Search, Your Library tab bar?","o":["SoundCloud","Apple Music","Spotify","YouTube Music"],"a":2},
+{"cat":"Logo Challenge","m":1,"q":"Which brand's logo hides an arrow in the white space between the letters E and x?","o":["DHL","UPS","TNT","FedEx"],"a":3},
+{"cat":"UI or UX?","m":1,"q":"Running usability tests to see where users get stuck: is this UI or UX?","o":["UI","UX","Both equally","Neither"],"a":1},
+{"cat":"Spot the Bad Design","m":1,"q":"A page uses light grey text on a white background. What is the main problem?","o":["Too much white space","Low colour contrast","Wrong font family","Missing icons"],"a":1},
+{"cat":"Advanced UI/UX Concepts","m":1,"q":"According to Hick's Law, decision time increases with what?","o":["The size of the target","The items held in short-term memory","The age of the user","The number and complexity of choices"],"a":3}
+]

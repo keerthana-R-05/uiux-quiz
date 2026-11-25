@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scoreboard</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#f3f1fa;--ink:#1d1b3a;--mute:#6b6990;--card:#ffffff;--line:#d9d6ee;--accent:#4b3fe0;--onaccent:#fff;--ok:#14866d;--okbg:#d7f3ea;--bad:#c93a4f;--badbg:#fbe0e4;--warn:#d98a00;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14122b;--ink:#f1efff;--mute:#a19fc9;--card:#1f1c40;--line:#38346a;--accent:#8f86ff;--onaccent:#14122b;--ok:#4fd1b0;--okbg:#10382f;--bad:#ff7d90;--badbg:#44202b;--warn:#ffc247}}
+:root[data-theme="dark"]{--bg:#14122b;--ink:#f1efff;--mute:#a19fc9;--card:#1f1c40;--line:#38346a;--accent:#8f86ff;--onaccent:#14122b;--ok:#4fd1b0;--okbg:#10382f;--bad:#ff7d90;--badbg:#44202b;--warn:#ffc247}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5;min-height:100vh}
+main{max-width:640px;margin:0 auto;padding:24px 18px 48px}
+h1{font-size:clamp(2rem,7vw,3rem);line-height:1.05;margin:0 0 12px;font-weight:800;letter-spacing:-.02em}
+h2{font-size:1.5rem;margin:0 0 8px;line-height:1.2}
+p{margin:0 0 14px;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+input[type=text]{width:100%;font:inherit;padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=text]:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--accent);color:var(--onaccent);border:0;border-radius:12px;padding:14px 22px;font-weight:600;font-size:1.05rem}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.rules{padding-left:20px;margin:0 0 16px;color:var(--mute)}
+.hud{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-weight:600}
+.timer{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.timer .num{font-size:3.4rem;font-weight:800;line-height:1;min-width:2ch;text-align:center;font-variant-numeric:tabular-nums}
+.timer .num.low{color:var(--bad)}
+.bar{flex:1;height:14px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--accent);transform-origin:left;border-radius:99px}
+.bar i.low{background:var(--bad)}
+.q{font-size:1.35rem;font-weight:600;line-height:1.3;margin:0 0 16px}
+.cat{display:inline-block;font-size:.9rem;font-weight:600;color:var(--accent);border:1px solid var(--line);border-radius:99px;padding:2px 12px;margin-bottom:12px}
+.qimg{display:block;max-width:100%;max-height:220px;margin:0 auto 14px;border-radius:12px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;padding:14px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:1.05rem}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.bad{background:var(--badbg);border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.note{min-height:1.6em;margin-top:12px;font-weight:600}
+.score{font-size:clamp(4rem,18vw,7rem);font-weight:800;line-height:1;letter-spacing:-.04em;margin:6px 0}
+.score small{font-size:.3em;color:var(--mute);font-weight:600;letter-spacing:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.stat{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:1.6rem}
+.stat span{color:var(--mute);font-size:.9rem}
+.stat.ok b{color:var(--ok)}.stat.bad b{color:var(--bad)}.stat.warn b{color:var(--warn)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+td:last-child,th:last-child{text-align:right}
+.wrap{overflow-x:auto}
+.rev{padding:12px 0;border-bottom:1px solid var(--line)}
+.rev:last-child{border:0}
+.tag{font-weight:600}.tag.ok{color:var(--ok)}.tag.bad{color:var(--bad)}.tag.warn{color:var(--warn)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.opt.pick{border-color:var(--accent);background:var(--bg)}
+input[type=password],input[type=number]{width:100%;font:inherit;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end}
+</style>
+</head>
+<body>
+<main style="max-width:900px">
+<h1>Scoreboard</h1>
+<div class="card">
+  <label for="key"><b>Admin key</b></label><div style="height:8px"></div>
+  <input id="key" type="password" autocomplete="off">
+  <h2 style="margin-top:18px">Enter Round 1 marks (out of 85)</h2>
+  <div class="grid">
+    <div><label for="roll">Register number</label><input id="roll" type="text"></div>
+    <div><label for="name">Name</label><input id="name" type="text"></div>
+    <div><label for="r1">Round 1 marks</label><input id="r1" type="number" min="0" max="85" step="0.5"></div>
+    <button class="btn" id="save">Save marks</button>
+  </div>
+  <div class="row"><button class="btn ghost" id="exp">Download CSV</button><button class="btn ghost" id="refresh">Refresh</button></div>
+  <div class="note" id="msg" style="color:var(--bad)"></div>
+</div>
+<div class="card wrap" style="margin-top:16px"><table><thead><tr><th>Rank</th><th>Name</th><th>Register no</th><th>Round 1</th><th>Round 2</th><th>Total</th><th>Time</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+async function call(url, method, body){
+  const r = await fetch(url, {method, headers:{"X-Admin-Key":$("key").value, "Content-Type":"application/json"}, body: body ? JSON.stringify(body) : undefined});
+  if(!r.ok){ const d = await r.json().catch(() => ({})); $("msg").textContent = typeof d.detail === "string" ? d.detail : "Request failed."; throw new Error("fail"); }
+  $("msg").textContent = ""; return r;
+}
+async function load(){
+  if(!$("key").value) return;
+  try{
+    const rows = await (await call("/api/admin/board", "GET")).json();
+    const b = $("rows"); b.innerHTML = "";
+    rows.forEach((r,k) => {
+      const tr = document.createElement("tr");
+      [k+1, r.name, r.roll, r.round1, r.round2, r.total, r.seconds == null ? "-" : r.seconds + "s"].forEach(v => { const td = document.createElement("td"); td.textContent = v; tr.appendChild(td); });
+      const td = document.createElement("td"), x = document.createElement("button");
+      x.className = "btn ghost"; x.style.padding = "4px 10px"; x.textContent = "Reset Round 2";
+      x.addEventListener("click", async () => { if(confirm("Let " + r.roll + " retake Round 2?")){ try{ await call("/api/admin/participant/" + encodeURIComponent(r.roll), "DELETE"); load(); }catch(e){} } });
+      td.appendChild(x); tr.appendChild(td); b.appendChild(tr);
+    });
+  }catch(e){}
+}
+$("save").addEventListener("click", async () => {
+  try{ await call("/api/admin/round1", "POST", {roll:$("roll").value, name:$("name").value, round1:+$("r1").value}); $("roll").value = $("name").value = $("r1").value = ""; load(); }catch(e){}
+});
+$("exp").addEventListener("click", async () => {
+  try{ const r = await call("/api/admin/export", "GET"); const a = document.createElement("a"); a.href = URL.createObjectURL(await r.blob()); a.download = "scores.csv"; a.click(); }catch(e){}
+});
+$("refresh").addEventListener("click", load); $("key").addEventListener("change", load); setInterval(load, 10000);
+</script>
+</body>
+</html>
