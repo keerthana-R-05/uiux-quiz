@@ -96,17 +96,10 @@ input[type=password],input[type=number]{width:100%;font:inherit;padding:12px;bor
 <section id="end" hidden>
   <h2 id="who"></h2>
   <div class="card">
-    <div class="score"><span id="final">0</span><small> / <span id="max">15</span> marks (Round 2)</small></div>
-    <p id="verdict" style="margin:0"></p>
-    <div class="stats">
-      <div class="stat ok"><b id="sc">0</b><span>Correct</span></div>
-      <div class="stat bad"><b id="sw">0</b><span>Wrong</span></div>
-      <div class="stat warn"><b id="st">0</b><span>Not answered</span></div>
-    </div>
+    <div class="score"><span id="final">0</span><small> / <span id="max">15</span> marks</small></div>
+    <p id="verdict" style="margin:0 0 12px"></p>
     <div class="row" style="margin-top:0"><button class="btn" id="retry" hidden>Try sending again</button></div>
   </div>
-  <h2 style="margin-top:24px">Leaderboard</h2>
-  <div class="card wrap"><table><thead><tr><th>Rank</th><th>Name</th><th>Round 2</th><th>Total</th></tr></thead><tbody id="board"></tbody></table></div>
 </section>
 </main>
 <script>
@@ -157,18 +150,10 @@ async function finish(){
   show("end"); $("retry").hidden = true; $("who").textContent = player + ", sending your answers...";
   try{
     const r = await api("/api/submit", {token, answers});
-    $("who").textContent = player + ", here is your Round 2 result";
+    $("who").textContent = player + ", here is your result";
     $("final").textContent = r.round2; $("max").textContent = r.max;
-    $("sc").textContent = r.correct; $("sw").textContent = r.wrong; $("st").textContent = r.skipped;
-    $("verdict").textContent = "Your total with Round 1 marks appears on the leaderboard once the organisers enter them.";
-    loadBoard();
+    $("verdict").textContent = "Your marks have been recorded. Thank you for taking part!";
   }catch(e){ $("who").textContent = e.message; $("retry").hidden = false; }
-}
-async function loadBoard(){
-  const rows = await fetch("/api/leaderboard").then(r => r.json()).catch(() => []);
-  const b = $("board"); b.innerHTML = "";
-  rows.slice(0,15).forEach((r,k) => { const tr = document.createElement("tr");
-    [k+1, r.name, r.round2, r.total].forEach(v => { const td = document.createElement("td"); td.textContent = v; tr.appendChild(td); }); b.appendChild(tr); });
 }
 $("go").addEventListener("click", begin); $("retry").addEventListener("click", finish);
 $("roll").addEventListener("keydown", e => { if(e.key === "Enter") begin(); });

@@ -69,10 +69,6 @@ def submit(s: Sub):
             "skipped": max(0, len(QUESTIONS) - answered), "seconds": secs}
 
 ORDER = "ORDER BY round1+round2 DESC, COALESCE(seconds, 99999) ASC"
-@app.get("/api/leaderboard")   # public: no register numbers
-def board():
-    return [dict(r) for r in run(f"SELECT name, round2, round1+round2 AS total, seconds FROM participant {ORDER}")]
-
 @app.get("/api/admin/board")
 def admin_board(x_admin_key: str = Header("")):
     auth(x_admin_key)
