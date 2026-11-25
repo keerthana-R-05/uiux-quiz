@@ -9,16 +9,28 @@ DB, TIME_PER_Q = os.getenv("QUIZ_DB", "quiz.db"), 20
 QUESTIONS = json.load(open("questions.json", encoding="utf-8"))  # answers stay on the server
 MAX_R2 = sum(q["m"] for q in QUESTIONS)
 
-def run(sql, args=()):
-    with closing(sqlite3.connect(DB)) as c:
-        c.row_factory = sqlite3.Row
-        rows = c.execute(sql, args).fetchall()
-        c.commit()
-    return rows
+DATABASE_URL = os.getenv("DATABASE_URL")   # set on Render to use Postgres; if empty, a local SQLite file is used
 
-run("""CREATE TABLE IF NOT EXISTS participant(
- id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, roll TEXT UNIQUE, token TEXT, started_at REAL,
- submitted INTEGER DEFAULT 0, round1 REAL DEFAULT 0, round2 REAL DEFAULT 0, correct INTEGER DEFAULT 0, seconds REAL)""")
+if DATABASE_URL:
+    import psycopg
+    from psycopg.rows import dict_row
+    def run(sql, args=()):
+        with psycopg.connect(DATABASE_URL, row_factory=dict_row) as c:
+            cur = c.execute(sql.replace("?", "%s"), args)
+            return cur.fetchall() if cur.description else []
+else:
+    def run(sql, args=()):
+        with closing(sqlite3.connect(DB)) as c:
+            c.row_factory = sqlite3.Row
+            rows = c.execute(sql, args).fetchall()
+            c.commit()
+        return rows
+
+PK = "SERIAL PRIMARY KEY" if DATABASE_URL else "INTEGER PRIMARY KEY AUTOINCREMENT"
+run(f"""CREATE TABLE IF NOT EXISTS participant(
+ id {PK}, name TEXT, roll TEXT UNIQUE, token TEXT, started_at DOUBLE PRECISION,
+ submitted INTEGER DEFAULT 0, round1 DOUBLE PRECISION DEFAULT 0, round2 DOUBLE PRECISION DEFAULT 0,
+ correct INTEGER DEFAULT 0, seconds DOUBLE PRECISION)""")
 app = FastAPI()
 
 def auth(k):
@@ -87,7 +99,7 @@ def export(x_admin_key: str = Header("")):
     out = io.StringIO(); w = csv.writer(out)
     w.writerow(["Rank", "Name", "Register no", "Round 1 (85)", "Round 2 (15)", "Total (100)", "Seconds"])
     for k, r in enumerate(run(f"SELECT name, roll, round1, round2, round1+round2 AS total, seconds FROM participant {ORDER}"), 1):
-        w.writerow([k, *tuple(r)])
+        w.writerow([k] + [r[c] for c in r.keys()])
     return PlainTextResponse(out.getvalue(), media_type="text/csv")
 
 @app.get("/")
