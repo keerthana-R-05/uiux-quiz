@@ -76,7 +76,7 @@ input[type=password],input[type=number]{width:100%;font:inherit;padding:12px;bor
     <div><label for="r1">Round 1 marks</label><input id="r1" type="number" min="0" max="85" step="0.5"></div>
     <button class="btn" id="save">Save marks</button>
   </div>
-  <div class="row"><button class="btn ghost" id="exp">Download CSV</button><button class="btn ghost" id="refresh">Refresh</button></div>
+  <div class="row"><button class="btn ghost" id="exp">Download CSV</button><button class="btn ghost" id="refresh">Refresh</button><button class="btn ghost" id="wipe" style="color:var(--bad)">Delete ALL data</button></div>
   <div class="note" id="msg" style="color:var(--bad)"></div>
 </div>
 <div class="card wrap" style="margin-top:16px"><table><thead><tr><th>Rank</th><th>Name</th><th>Register no</th><th>Round 1</th><th>Round 2</th><th>Total</th><th>Time</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
@@ -99,7 +99,10 @@ async function load(){
       const td = document.createElement("td"), x = document.createElement("button");
       x.className = "btn ghost"; x.style.padding = "4px 10px"; x.textContent = "Reset Round 2";
       x.addEventListener("click", async () => { if(confirm("Let " + r.roll + " retake Round 2?")){ try{ await call("/api/admin/participant/" + encodeURIComponent(r.roll), "DELETE"); load(); }catch(e){} } });
-      td.appendChild(x); tr.appendChild(td); b.appendChild(tr);
+      const y = document.createElement("button");
+      y.className = "btn ghost"; y.style.cssText = "padding:4px 10px;margin-left:6px;color:var(--bad)"; y.textContent = "Remove";
+      y.addEventListener("click", async () => { if(confirm("Remove " + r.name + " (" + r.roll + ") completely? This deletes their Round 1 and Round 2 marks.")){ try{ await call("/api/admin/remove/" + encodeURIComponent(r.roll), "DELETE"); load(); }catch(e){} } });
+      td.appendChild(x); td.appendChild(y); tr.appendChild(td); b.appendChild(tr);
     });
   }catch(e){}
 }
@@ -109,7 +112,11 @@ $("save").addEventListener("click", async () => {
 $("exp").addEventListener("click", async () => {
   try{ const r = await call("/api/admin/export", "GET"); const a = document.createElement("a"); a.href = URL.createObjectURL(await r.blob()); a.download = "scores.csv"; a.click(); }catch(e){}
 });
-$("refresh").addEventListener("click", load); $("key").addEventListener("change", load); setInterval(load, 10000);
+$("refresh").addEventListener("click", load);
+$("wipe").addEventListener("click", async () => {
+  if(prompt("This deletes ALL participants and ALL marks, including Round 1. Type DELETE to confirm.") !== "DELETE") return;
+  try{ await call("/api/admin/all", "DELETE"); load(); }catch(e){}
+}); $("key").addEventListener("change", load); setInterval(load, 10000);
 </script>
 </body>
 </html>

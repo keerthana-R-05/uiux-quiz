@@ -89,6 +89,18 @@ def reset(roll: str, x_admin_key: str = Header("")):
     run("UPDATE participant SET token=NULL, started_at=NULL, submitted=0, round2=0, correct=0, seconds=NULL WHERE roll=?", (roll.upper(),))
     return {"ok": True}
 
+@app.delete("/api/admin/remove/{roll}")   # removes one person completely (Round 1 and Round 2)
+def remove(roll: str, x_admin_key: str = Header("")):
+    auth(x_admin_key)
+    run("DELETE FROM participant WHERE roll=?", (roll.strip().upper(),))
+    return {"ok": True}
+
+@app.delete("/api/admin/all")   # wipes every participant and all marks; use to clear test data
+def wipe(x_admin_key: str = Header("")):
+    auth(x_admin_key)
+    run("DELETE FROM participant")
+    return {"ok": True}
+
 @app.get("/api/admin/export")
 def export(x_admin_key: str = Header("")):
     auth(x_admin_key)
